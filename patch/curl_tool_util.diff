@@ -1,16 +1,17 @@
- src/tool_util.c | 49 +++++++++++++------------------------------------
+ src/tool_util.c | 50 ++++++++++++++------------------------------------
  src/tool_util.h |  2 +-
- 2 files changed, 14 insertions(+), 37 deletions(-)
+ 2 files changed, 15 insertions(+), 37 deletions(-)
 
 diff --git a/src/tool_util.c b/src/tool_util.c
-index 25aa636..0c35b59 100644
+index 25aa636..e81fce4 100644
 --- a/src/tool_util.c
 +++ b/src/tool_util.c
-@@ -108,48 +108,25 @@ int toolx_ftruncate_djgpp(int fd, curl_off_t where)
+@@ -108,48 +108,26 @@ int toolx_ftruncate_djgpp(int fd, curl_off_t where)
  #endif
  
  #ifdef _WIN32
 -FILE *tool_execpath(const char *filename, char **pathp)
++#define BUFFSIZE 512
 +FILE *tool_execpath(const TCHAR *filename, TCHAR **pathp)
  {
 -  static char filebuffer[512];
@@ -19,7 +20,7 @@ index 25aa636..0c35b59 100644
 -#else
 -  TCHAR *filebuffer_t = filebuffer;
 -#endif
-+  static TCHAR filebuffer[512];
++  static TCHAR filebuffer[BUFFSIZE];
    unsigned long len;
    /* Get the filename of our executable. GetModuleFileName is already declared
       via inclusions done in setup header file. */

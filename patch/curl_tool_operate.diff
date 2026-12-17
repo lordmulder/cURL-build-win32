@@ -1,14 +1,15 @@
- src/tool_operate.c | 8 ++++++--
- 1 file changed, 6 insertions(+), 2 deletions(-)
+ src/tool_operate.c | 40 ++++++----------------------------------
+ 1 file changed, 6 insertions(+), 34 deletions(-)
 
 diff --git a/src/tool_operate.c b/src/tool_operate.c
-index 7ab315c..ebeb119 100644
+index 7ab315c..d4158df 100644
 --- a/src/tool_operate.c
 +++ b/src/tool_operate.c
-@@ -2313,11 +2313,15 @@ static CURLcode win32_setup_certs(struct OperationConfig *config)
+@@ -2312,20 +2312,18 @@ static bool win32_using_schannel(CURLcode *resultp)
+ static CURLcode win32_setup_certs(struct OperationConfig *config)
  {
    if(!config->capath && !config->cacert) {
- #ifdef CURL_CA_SEARCH_SAFE
+-#ifdef CURL_CA_SEARCH_SAFE
 -    char *cacert = NULL;
 -    FILE *cafile = tool_execpath("curl-ca-bundle.crt", &cacert);
 +    TCHAR *cacert = NULL;
@@ -23,3 +24,44 @@ index 7ab315c..ebeb119 100644
        if(!config->cacert)
          return CURLE_OUT_OF_MEMORY;
      }
+-#elif !defined(CURL_WINDOWS_UWP) && !defined(CURL_DISABLE_CA_SEARCH)
+-    CURLcode result = FindWin32CACert(config, TEXT("curl-ca-bundle.crt"));
+-    if(result)
+-      return result;
+-#endif
+   }
+   return CURLE_OK;
+ }
+@@ -2357,32 +2355,6 @@ static CURLcode cacertpaths(struct OperationConfig *config)
+   if(win32_using_schannel(&result))
+     return result;
+ 
+-  env = curl_getenv("CURL_CA_BUNDLE");
+-  if(env) {
+-    config->cacert = curlx_strdup(env);
+-    curl_free(env);
+-    if(!config->cacert)
+-      result = CURLE_OUT_OF_MEMORY;
+-  }
+-  else {
+-    env = curl_getenv("SSL_CERT_DIR");
+-    if(env) {
+-      config->capath = curlx_strdup(env);
+-      curl_free(env);
+-      if(!config->capath)
+-        result = CURLE_OUT_OF_MEMORY;
+-    }
+-    if(!result) {
+-      env = curl_getenv("SSL_CERT_FILE");
+-      if(env) {
+-        config->cacert = curlx_strdup(env);
+-        curl_free(env);
+-        if(!config->cacert)
+-          result = CURLE_OUT_OF_MEMORY;
+-      }
+-    }
+-  }
+-
+   if(!result)
+     result = win32_setup_certs(config);
+   if(result) {

@@ -2,7 +2,7 @@
  1 file changed, 9 insertions(+), 6 deletions(-)
 
 diff --git a/src/tool_parsecfg.c b/src/tool_parsecfg.c
-index 976581a..bd41603 100644
+index 976581a..97f7b70 100644
 --- a/src/tool_parsecfg.c
 +++ b/src/tool_parsecfg.c
 @@ -92,7 +92,7 @@ static FILE *open_config_file(const char *filename,
@@ -24,7 +24,7 @@ index 976581a..bd41603 100644
 -      file = tool_execpath(".curlrc", &fullp);
 -      if(!file)
 -        file = tool_execpath("_curlrc", &fullp);
-+      file = tool_execpath(TEXT(".curlrc"), &fullp)
++      file = tool_execpath(TEXT(".curlrc"), &fullp);
        if(file)
          /* this is the filename we read from */
 -        *namep = fullp;
