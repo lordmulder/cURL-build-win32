@@ -42,6 +42,7 @@ do_patch "curl_tool_getparam.diff"
 do_patch "curl_tool_operate.diff"
 do_patch "curl_tool_parsecfg.diff"
 do_patch "curl_tool_util.diff"
+do_patch "curl_ssh_setopts.diff"
 
 popd
 printf "\e[92mAll patches applied successfully.\e[0m\n"

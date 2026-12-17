@@ -407,6 +407,7 @@ function init_curl() {
     do_patch "curl_tool_operate.diff"
     do_patch "curl_tool_parsecfg.diff"
     do_patch "curl_tool_util.diff"
+    do_patch "curl_ssh_setopts.diff"
 }
 
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

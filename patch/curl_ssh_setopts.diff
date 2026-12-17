@@ -1,0 +1,53 @@
+ src/config2setopts.c | 32 ++++++++++----------------------
+ 1 file changed, 10 insertions(+), 22 deletions(-)
+
+diff --git a/src/config2setopts.c b/src/config2setopts.c
+index 68b1274..0736864 100644
+--- a/src/config2setopts.c
++++ b/src/config2setopts.c
+@@ -39,6 +39,7 @@
+ #include "tool_cb_dbg.h"
+ #include "tool_helpers.h"
+ #include "tool_paramhlp.h"
++#include "tool_util.h"
+ #include "tool_version.h"
+ 
+ #ifdef HAVE_NETINET_IN_H
+@@ -228,28 +229,15 @@ static CURLcode ssh_setopts(struct OperationConfig *config, CURL *curl)
+   if(!config->insecure_ok) {
+     char *known = config->knownhosts;
+     if(!known) {
+-      char *found = findfile(".ssh/known_hosts", FALSE);
+-      if(found) {
+-        known = curlx_strdup(found);
+-        curl_free(found);
+-        if(!known)
+-          return CURLE_OUT_OF_MEMORY;
+-      }
+-      else if(!config->hostpubmd5 && !config->hostpubsha256) {
+-        /* could not find an existing one, instead set one that MIGHT work as
+-           we do not verify the host using other means */
+-        struct dynbuf k;
+-        char *home = getenv("HOME");
+-        curlx_dyn_init(&k, 256);
+-
+-        /* If the HOME environment variable is missing this renders a path
+-           that is likely to not work but the HOME one also does not exist! */
+-        result = curlx_dyn_addf(&k,
+-                                "%s" DIR_CHAR ".ssh" DIR_CHAR "known_hosts",
+-                                home ? home : "");
+-        if(result)
+-          return result;
+-        known = curlx_dyn_ptr(&k);
++      TCHAR *knownhosts_path = NULL;
++      FILE *knownhosts_file = tool_execpath(TEXT("known_hosts"), &knownhosts_path);
++      if(knownhosts_file) {
++        curlx_fclose(knownhosts_file);
++#ifdef UNICODE
++        known = curlx_convert_wchar_to_UTF8(knownhosts_path);
++#else
++        known = curlx_strdup(knownhosts_path);
++#endif
+       }
+     }
+ 
