@@ -1,12 +1,12 @@
- lib/curl_sspi.c   |  8 ++------
- lib/curlx/fopen.c | 24 ++++++------------------
+ lib/curl_sspi.c         |  8 ++------
+ lib/curlx/win32-fopen.c | 24 ++++++------------------
  2 files changed, 8 insertions(+), 24 deletions(-)
 
 diff --git a/lib/curl_sspi.c b/lib/curl_sspi.c
-index 3ea1762..63fcee9 100644
+index 799f342..5870770 100644
 --- a/lib/curl_sspi.c
 +++ b/lib/curl_sspi.c
-@@ -139,12 +139,8 @@ CURLcode Curl_create_sspi_identity(const char *userp, const char *passwdp,
+@@ -142,12 +142,8 @@ CURLcode Curl_create_sspi_identity(const char *userp, const char *passwdp,
      curlx_free(useranddomain.tchar_ptr);
      return CURLE_OUT_OF_MEMORY;
    }
@@ -21,11 +21,11 @@ index 3ea1762..63fcee9 100644
  
    curlx_free(useranddomain.tchar_ptr);
  
-diff --git a/lib/curlx/fopen.c b/lib/curlx/fopen.c
-index 6733010..fbaa202 100644
---- a/lib/curlx/fopen.c
-+++ b/lib/curlx/fopen.c
-@@ -188,14 +188,8 @@ static bool fix_excessive_path(const TCHAR *in, TCHAR **out)
+diff --git a/lib/curlx/win32-fopen.c b/lib/curlx/win32-fopen.c
+index 9c683fc..ba65152 100644
+--- a/lib/curlx/win32-fopen.c
++++ b/lib/curlx/win32-fopen.c
+@@ -189,14 +189,8 @@ static bool fix_excessive_path(const TCHAR *in, TCHAR **out)
        if(!temp)
          goto cleanup;
  
@@ -42,7 +42,7 @@ index 6733010..fbaa202 100644
      }
      else {
        /* "\\?\" + full path + null */
-@@ -207,14 +201,8 @@ static bool fix_excessive_path(const TCHAR *in, TCHAR **out)
+@@ -208,14 +202,8 @@ static bool fix_excessive_path(const TCHAR *in, TCHAR **out)
        if(!temp)
          goto cleanup;
  
@@ -59,7 +59,7 @@ index 6733010..fbaa202 100644
      }
  
      CURLX_FREE(fbuf);
-@@ -316,7 +304,7 @@ int curlx_win32_open(const char *filename, int oflag, ...)
+@@ -348,7 +336,7 @@ int curlx_win32_open(const char *filename, int oflag, ...)
        target = fixed;
      else
        target = filename_w;
@@ -68,7 +68,7 @@ index 6733010..fbaa202 100644
      CURLX_FREE(filename_w);
    }
    else
-@@ -386,7 +374,7 @@ FILE *curlx_win32_freopen(const char *filename, const char *mode, FILE *fp)
+@@ -418,7 +406,7 @@ FILE *curlx_win32_freopen(const char *filename, const char *mode, FILE *fp)
        target = fixed;
      else
        target = filename_w;

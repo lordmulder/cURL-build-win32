@@ -2,7 +2,7 @@
  1 file changed, 28 insertions(+), 10 deletions(-)
 
 diff --git a/lib/getenv.c b/lib/getenv.c
-index a957e6e..9175e18 100644
+index acf058e..c6198fd 100644
 --- a/lib/getenv.c
 +++ b/lib/getenv.c
 @@ -22,24 +22,21 @@
@@ -45,7 +45,7 @@ index a957e6e..9175e18 100644
      if(!rc || rc == bufsize || rc > max) {
        curlx_free(buf);
        return NULL;
-@@ -62,6 +59,27 @@ char *curl_getenv(const char *variable)
+@@ -63,6 +60,27 @@ char *curl_getenv(const char *variable)
  
      /* else rc is bytes needed, try again */
    }

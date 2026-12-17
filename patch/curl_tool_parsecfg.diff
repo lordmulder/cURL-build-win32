@@ -2,10 +2,10 @@
  1 file changed, 9 insertions(+), 6 deletions(-)
 
 diff --git a/src/tool_parsecfg.c b/src/tool_parsecfg.c
-index ae206f8..c817475 100644
+index 976581a..bd41603 100644
 --- a/src/tool_parsecfg.c
 +++ b/src/tool_parsecfg.c
-@@ -89,7 +89,7 @@ ParameterError parseconfig(const char *filename, int max_recursive,
+@@ -92,7 +92,7 @@ static FILE *open_config_file(const char *filename,
  
    if(!filename) {
      /* NULL means load .curlrc from homedir! */
@@ -14,7 +14,7 @@ index ae206f8..c817475 100644
      if(curlrc) {
        file = curlx_fopen(curlrc, FOPEN_READTEXT);
        if(!file) {
-@@ -100,14 +100,17 @@ ParameterError parseconfig(const char *filename, int max_recursive,
+@@ -103,14 +103,17 @@ static FILE *open_config_file(const char *filename,
      }
  #ifdef _WIN32
      else {
@@ -24,15 +24,15 @@ index ae206f8..c817475 100644
 -      file = tool_execpath(".curlrc", &fullp);
 -      if(!file)
 -        file = tool_execpath("_curlrc", &fullp);
-+      file = tool_execpath(TEXT(".curlrc"), &fullp);
++      file = tool_execpath(TEXT(".curlrc"), &fullp)
        if(file)
          /* this is the filename we read from */
--        filename = fullp;
-+        filename = ".curlrc";
+-        *namep = fullp;
++        *namep = ".curlrc";
 +      else {
 +        file = tool_execpath(TEXT("_curlrc"), &fullp);
 +        if(file)
-+          filename = "_curlrc";
++          *namep = "_curlrc";
 +      }
      }
  #endif

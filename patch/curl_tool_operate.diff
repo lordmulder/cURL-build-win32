@@ -2,11 +2,11 @@
  1 file changed, 6 insertions(+), 2 deletions(-)
 
 diff --git a/src/tool_operate.c b/src/tool_operate.c
-index 3ad30ca..b6ace22 100644
+index 7ab315c..ebeb119 100644
 --- a/src/tool_operate.c
 +++ b/src/tool_operate.c
-@@ -2241,11 +2241,15 @@ static CURLcode cacertpaths(struct OperationConfig *config)
- #ifdef _WIN32
+@@ -2313,11 +2313,15 @@ static CURLcode win32_setup_certs(struct OperationConfig *config)
+ {
    if(!config->capath && !config->cacert) {
  #ifdef CURL_CA_SEARCH_SAFE
 -    char *cacert = NULL;
@@ -20,6 +20,6 @@ index 3ad30ca..b6ace22 100644
 +#else
        config->cacert = curlx_strdup(cacert);
 +#endif
-       if(!config->cacert) {
-         result = CURLE_OUT_OF_MEMORY;
-         goto fail;
+       if(!config->cacert)
+         return CURLE_OUT_OF_MEMORY;
+     }

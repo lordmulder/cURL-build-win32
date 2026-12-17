@@ -1,27 +1,24 @@
- lib/rand.c | 15 +++++++++------
- 1 file changed, 9 insertions(+), 6 deletions(-)
+ lib/curlx/winapi.c | 12 +++++++++---
+ 1 file changed, 9 insertions(+), 3 deletions(-)
 
-diff --git a/lib/rand.c b/lib/rand.c
-index dd82750..1c25932 100644
---- a/lib/rand.c
-+++ b/lib/rand.c
-@@ -34,19 +34,22 @@
- #include "escape.h"
+diff --git a/lib/curlx/winapi.c b/lib/curlx/winapi.c
+index 9ca3638..64aba52 100644
+--- a/lib/curlx/winapi.c
++++ b/lib/curlx/winapi.c
+@@ -105,16 +105,22 @@ const char *curlx_winapi_strerror(DWORD err, char *buf, size_t buflen)
+ }
  
- #ifdef _WIN32
+ #ifndef WITHOUT_LIBCURL
 -#include <bcrypt.h>
--#ifndef STATUS_SUCCESS
--#define STATUS_SUCCESS ((NTSTATUS)0x00000000L)
--#endif
 +#include <wincrypt.h>
  
- CURLcode Curl_win32_random(unsigned char *entropy, size_t length)
+ CURLcode curlx_win32_random(unsigned char *entropy, size_t length)
  {
 +  HCRYPTPROV hCryptProv = 0;
    memset(entropy, 0, length);
  
--  if(BCryptGenRandom(NULL, entropy, (ULONG)length,
--                     BCRYPT_USE_SYSTEM_PREFERRED_RNG) != STATUS_SUCCESS)
+-  if(!BCRYPT_SUCCESS(BCryptGenRandom(NULL, entropy, (ULONG)length,
+-                                     BCRYPT_USE_SYSTEM_PREFERRED_RNG)))
 +  if(!CryptAcquireContext(&hCryptProv, NULL, NULL, PROV_RSA_FULL, CRYPT_VERIFYCONTEXT | CRYPT_SILENT))
      return CURLE_FAILED_INIT;
  
@@ -33,4 +30,4 @@ index dd82750..1c25932 100644
 +  CryptReleaseContext(hCryptProv, 0UL);
    return CURLE_OK;
  }
- #endif
+ #endif /* WITHOUT_LIBCURL */

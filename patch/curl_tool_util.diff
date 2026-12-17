@@ -1,50 +1,73 @@
- src/tool_util.c | 23 +++++++++++------------
+ src/tool_util.c | 49 +++++++++++++------------------------------------
  src/tool_util.h |  2 +-
- 2 files changed, 12 insertions(+), 13 deletions(-)
+ 2 files changed, 14 insertions(+), 37 deletions(-)
 
 diff --git a/src/tool_util.c b/src/tool_util.c
-index 5a8a3bc..6495ab9 100644
+index 25aa636..0c35b59 100644
 --- a/src/tool_util.c
 +++ b/src/tool_util.c
-@@ -108,27 +108,26 @@ int toolx_ftruncate_djgpp(int fd, curl_off_t where)
+@@ -108,48 +108,25 @@ int toolx_ftruncate_djgpp(int fd, curl_off_t where)
  #endif
  
  #ifdef _WIN32
 -FILE *tool_execpath(const char *filename, char **pathp)
-+#define BUFFSIZE 512U
 +FILE *tool_execpath(const TCHAR *filename, TCHAR **pathp)
  {
 -  static char filebuffer[512];
-+  static TCHAR filebuffer[BUFFSIZE];
+-#ifdef UNICODE
+-  TCHAR filebuffer_t[sizeof(filebuffer)];
+-#else
+-  TCHAR *filebuffer_t = filebuffer;
+-#endif
++  static TCHAR filebuffer[512];
    unsigned long len;
    /* Get the filename of our executable. GetModuleFileName is already declared
-    * via inclusions done in setup header file. We assume that we are using
-    * the ASCII version here.
-    */
--  len = GetModuleFileNameA(0, filebuffer, sizeof(filebuffer));
+      via inclusions done in setup header file. */
+-  len = GetModuleFileName(0, filebuffer_t, sizeof(filebuffer));
 -  if(len > 0 && len < sizeof(filebuffer)) {
+-#ifdef UNICODE
+-    char *fn = curlx_convert_tchar_to_UTF8(filebuffer_t);
+-    if(fn) {
+-      size_t fn_len = strlen(fn);
+-      if(fn_len >= sizeof(filebuffer)) {
+-        curlx_free(fn);
+-        return NULL;
 +  len = GetModuleFileName(0, filebuffer, BUFFSIZE);
 +  if((len > 0) && (len < BUFFSIZE)) {
-     /* We got a valid filename - get the directory part */
--    char *lastdirchar = strrchr(filebuffer, DIR_CHAR[0]);
++    /* We got a valid filename - get the directory part */
 +    TCHAR *lastdirchar = _tcsrchr(filebuffer, TEXT('\\'));
-     if(lastdirchar) {
--      size_t remaining;
--      *lastdirchar = 0;
--      /* If we have enough space, build the RC filename */
--      remaining = sizeof(filebuffer) - strlen(filebuffer);
--      if(strlen(filename) < remaining - 1) {
--        curl_msnprintf(lastdirchar, remaining, "%s%s", DIR_CHAR, filename);
++    if(lastdirchar) {
 +      *lastdirchar = TEXT('\0');
 +      if (_tcslen(filebuffer) + _tcslen(filename) + 2U < BUFFSIZE) {
 +        _tcscat(filebuffer, TEXT("\\"));
 +        _tcscat(filebuffer, filename);
-         *pathp = filebuffer;
--        return curlx_fopen(filebuffer, FOPEN_READTEXT);
++        *pathp = filebuffer;
 +        return _tfopen(filebuffer, TEXT(FOPEN_READTEXT));
        }
+-      curlx_strcopy(filebuffer, sizeof(filebuffer), fn, fn_len);
+-      curlx_free(fn);
+-#endif
+-      {
+-        /* We got a valid filename - get the directory part */
+-        char *lastdirchar = strrchr(filebuffer, DIR_CHAR[0]);
+-        if(lastdirchar) {
+-          size_t remaining;
+-          *lastdirchar = 0;
+-          /* If we have enough space, build the RC filename */
+-          remaining = sizeof(filebuffer) - strlen(filebuffer);
+-          if(strlen(filename) < remaining - 1) {
+-            curl_msnprintf(lastdirchar, remaining, "%s%s", DIR_CHAR, filename);
+-            *pathp = filebuffer;
+-            return curlx_fopen(filebuffer, FOPEN_READTEXT);
+-          }
+-        }
+-      }
+-#ifdef UNICODE
      }
+-#endif
    }
+ 
+   return NULL;
 diff --git a/src/tool_util.h b/src/tool_util.h
 index 12206ce..a43dd9d 100644
 --- a/src/tool_util.h
