@@ -7,10 +7,19 @@
 
 set -euo pipefail
 
-readonly CURL_VER="8.20.0"
 readonly BASE_DIR="$(realpath "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/..")"
-readonly TEMP_DIR="$(mktemp -d)"
+if [[ -z "${BASE_DIR}" ]]; then
+	echo "Failed to determine the base directory!"
+	exit 1
+fi
 
+readonly CURL_VER="$(grep -m1 -oP '\bMY_VERSION=\K\S*' "${BASE_DIR}/build.sh")"
+if [[ -z "${CURL_VER}" ]]; then
+	echo "Failed to determine the cURL version!"
+	exit 1
+fi
+
+readonly TEMP_DIR="$(mktemp -d)"
 trap "rm -rf \"${TEMP_DIR}\"" EXIT
 
 function do_patch() {
