@@ -67,7 +67,7 @@ jobs:
         with:
           msystem: MINGW32
           update: true
-          install: base-devel mingw-w64-i686-7zip
+          install: base-devel 7zip
       - uses: bwoodsend/setup-winlibs-action@v1
         id: winlibs
         with:
