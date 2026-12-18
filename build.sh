@@ -174,35 +174,41 @@ mkdir -p "${PKGS_DIR}" "${DEPS_DIR}/bin" "${DEPS_DIR}/include" "${DEPS_DIR}/lib/
 ###############################################################################
 
 printf "\n==================== download ====================\n\n"
-while IFS='|' read -r hash name url; do
-    pkg_uuid="a$(printf '%s\x1F%s\x1F%s' "${hash}" "${name}" "${url}" | sha384sum -b | head -c 64 | xxd -r -p | base64 | tr '+/' '-_' | tr -d '=')"
+while IFS='|' read -r hash name addr; do
+    pkg_hash=$(sed 's/^[[:space:]]*//;s/[[:space:]]*$//' <<< "${hash}")
+    pkg_name=$(sed 's/^[[:space:]]*//;s/[[:space:]]*$//' <<< "${name}")
+    pkg_addr=$(sed 's/^[[:space:]]*//;s/[[:space:]]*$//' <<< "${addr}")
+    pkg_uuid="a$(printf '%s\x1F%s\x1F%s' "${pkg_hash}" "${pkg_name}" "${pkg_addr}" | sha384sum -b | head -c 64 | xxd -r -p | base64 | tr '+/' '-_' | tr -d '=')"
     if [ ! -f "${REPO_DIR}/${pkg_uuid}.pkg" ]; then
-        if ! wget -4 --tries=8 --retry-connrefused --timeout=10 --referer "$(dirname -- "${url}")" -O "${PKGS_DIR}/${name}" "${url}"; then
+        if ! wget -4 --tries=8 --retry-connrefused --timeout=10 --referer "$(dirname -- "${pkg_addr}")" -O "${PKGS_DIR}/${pkg_name}" "${pkg_addr}"; then
             exit 1
         fi
-        hash_dnloaded="$(sha256sum -b "${PKGS_DIR}/${name}" | head -n 1 | grep -Po '^[[:xdigit:]]+')"
-        if [ "${hash_dnloaded}" != "${hash}" ]; then
-            printf "Checksum mismatch detected!\n* Expected: %s\n* Computed: %s\n" "${hash}" "${hash_dnloaded}"
+        hash_dnloaded="$(sha256sum -b "${PKGS_DIR}/${pkg_name}" | head -n 1 | grep -Po '^[[:xdigit:]]+')"
+        if [ "${hash_dnloaded}" != "${pkg_hash}" ]; then
+            printf "Checksum mismatch detected!\n* Expected: %s\n* Computed: %s\n" "${pkg_hash}" "${hash_dnloaded}"
             exit 1
         fi
         for i in {0..2}; do
-            install -v --compare --mode=444 "${PKGS_DIR}/${name}" "${REPO_DIR}/${pkg_uuid}.pkg"
+            install -v --compare --mode=444 "${PKGS_DIR}/${pkg_name}" "${REPO_DIR}/${pkg_uuid}.pkg"
         done
     fi
 done < <(cat dependencies.lst | sed "s|@MY_VERSION@|${MY_VERSION}|g")
 
-while IFS='|' read -r hash name url; do
-    pkg_uuid="a$(printf '%s\x1F%s\x1F%s' "${hash}" "${name}" "${url}" | sha384sum -b | head -c 64 | xxd -r -p | base64 | tr '+/' '-_' | tr -d '=')"
-    if [ ! -f "${PKGS_DIR}/${name}" ]; then
+while IFS='|' read -r hash name addr; do
+    pkg_hash=$(sed 's/^[[:space:]]*//;s/[[:space:]]*$//' <<< "${hash}")
+    pkg_name=$(sed 's/^[[:space:]]*//;s/[[:space:]]*$//' <<< "${name}")
+    pkg_addr=$(sed 's/^[[:space:]]*//;s/[[:space:]]*$//' <<< "${addr}")
+    pkg_uuid="a$(printf '%s\x1F%s\x1F%s' "${pkg_hash}" "${pkg_name}" "${pkg_addr}" | sha384sum -b | head -c 64 | xxd -r -p | base64 | tr '+/' '-_' | tr -d '=')"
+    if [ ! -f "${PKGS_DIR}/${pkg_name}" ]; then
         if [ ! -f "${REPO_DIR}/${pkg_uuid}.pkg" ]; then
             printf "Required dependency file \"${REPO_DIR}/${pkg_uuid}.pkg\" not found!"
             exit 1
         fi
-        cp -vf "${REPO_DIR}/${pkg_uuid}.pkg" "${PKGS_DIR}/${name}"
+        cp -vf "${REPO_DIR}/${pkg_uuid}.pkg" "${PKGS_DIR}/${pkg_name}"
     fi
-    hash_existing="$(sha256sum -b "${PKGS_DIR}/${name}" | head -n 1 | grep -Po '^[[:xdigit:]]+')"
-    if [ "${hash_existing}" != "${hash}" ]; then
-        printf "Checksum mismatch detected!\n* Expected: %s\n* Computed: %s\n" "${hash}" "${hash_existing}"
+    hash_existing="$(sha256sum -b "${PKGS_DIR}/${pkg_name}" | head -n 1 | grep -Po '^[[:xdigit:]]+')"
+    if [ "${hash_existing}" != "${pkg_hash}" ]; then
+        printf "Checksum mismatch detected!\n* Expected: %s\n* Computed: %s\n" "${pkg_hash}" "${hash_existing}"
         exit 1
     fi
 done < <(cat dependencies.lst | sed "s|@MY_VERSION@|${MY_VERSION}|g")
