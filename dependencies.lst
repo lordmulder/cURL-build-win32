@@ -3,9 +3,9 @@ e356a5219f234da64b8589947e3a6f1ed9fc0906358c8d354d804bf3c0ff2f12|cacert.pem|http
 879678355aba249bff88332d297dae28c606dbd435720faa52d166c2abf15ef4|curl.tar.gz|https://curl.se/download/curl-@MY_VERSION@.tar.gz
 85d99b79c981a404874c02e0342176cf75c7698e2b51fe41031cf6526d974f1a|gettext.tar.gz|https://ftp.fau.de/gnu/gettext/gettext-1.0.tar.gz
 f1b553384dedbd87478449775546a358d6f5140c15cccc8fb574136fdc77329f|libgsasl.tar.gz|https://ftp.fau.de/gnu/gsasl/libgsasl-1.10.0.tar.gz
-88dd96a8c0464eca144fc791ae60cd31cd8ee78321e67397e25fc095c4a19aa6|libiconv.tar.gz|https://ftp.fau.de/gnu/libiconv/libiconv-1.19.tar.gz
+9a06844846d664d7122161700c10a64480d7c7bcead3091925a785b38c91edab|libiconv.tar.gz|https://ftp.fau.de/gnu/libiconv/libiconv-1.19.1.tar.gz
 f557911bf6171621e1f72ff35f5b1825bb35b52ed45325dcdee931e5d3c0787a|libidn2.tar.gz|https://ftp.fau.de/gnu/libidn/libidn2-2.3.8.tar.gz
-1dcc9ceae8b128f3c0b3f654decd0e1e891afc6ff81098f227ef260449dae208|libpsl.tar.gz|https://github.com/rockdaboot/libpsl/releases/download/0.21.5/libpsl-0.21.5.tar.gz
+93941f85a1e7bd593fa94f299233cb5dfc91cd144fd9a78a6ceb75001c5b03be|libpsl.tar.gz|https://github.com/rockdaboot/libpsl/releases/download/0.23.3/libpsl-0.23.3.tar.gz
 d9ec76cbe34db98eec3539fe2c899d26b0c837cb3eb466a56b0f109cabf658f7|libssh2.tar.gz|https://www.libssh2.org/download/libssh2-1.11.1.tar.gz
 c866b7477cbb7512ab6863a685027adbb1bb8da8fc3bab7429ed43d3281d5aa9|nghttp2.tar.gz|https://github.com/nghttp2/nghttp2/releases/download/v1.69.0/nghttp2-1.69.0.tar.gz
 0e431c81eb2d3df5ced048d6e942925ff922ad053e76a0274eea7b164c9b776e|nghttp3.tar.gz|https://github.com/ngtcp2/nghttp3/releases/download/v1.15.0/nghttp3-1.15.0.tar.gz
